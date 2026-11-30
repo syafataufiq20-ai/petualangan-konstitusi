@@ -1,0 +1,1719 @@
+Put your HTML text here<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Konstitusi: Misi Duta UUD 1945</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Fredoka untuk nuansa edukatif & gamifikasi -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon Game -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js untuk Efek Suara Game tanpa URL eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Canvas Confetti untuk perayaan kelulusan -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #fff1f2 0%, #fef2f2 40%, #fffbeb 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-game {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Animasi Melayang untuk Ilustrasi */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 3.5s ease-in-out infinite;
+        }
+
+        /* Flip Card 3D Effect untuk Pos 1 */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        /* Custom Game Button Styling (3D Push Effect) */
+        .btn-game {
+            transition: all 0.15s ease;
+            box-shadow: 0 5px 0 rgba(153, 27, 27, 0.85);
+        }
+        .btn-game:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(153, 27, 27, 0.85);
+        }
+
+        .btn-game-gold {
+            transition: all 0.15s ease;
+            box-shadow: 0 5px 0 rgba(180, 83, 9, 0.85);
+        }
+        .btn-game-gold:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(180, 83, 9, 0.85);
+        }
+
+        .btn-game-blue {
+            transition: all 0.15s ease;
+            box-shadow: 0 5px 0 rgba(30, 58, 138, 0.85);
+        }
+        .btn-game-blue:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(30, 58, 138, 0.85);
+        }
+
+        /* Drag & Drop / Tap Item Styling */
+        .draggable-card {
+            cursor: grab;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        .draggable-card:active {
+            cursor: grabbing;
+            transform: scale(0.97);
+        }
+        .selected-card {
+            ring: 4px;
+            border-color: #f59e0b !important;
+            background-color: #fef3c7 !important;
+            transform: scale(1.03);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fee2e2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #dc2626;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col justify-between selection:bg-red-200">
+
+    <!-- HEADER / NAVBAR STATUS PEMAIN (Muncul setelah Registrasi) -->
+    <header id="game-hud" class="hidden sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-2 border-red-200 shadow-sm px-4 py-2.5">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- Info Duta -->
+            <div class="flex items-center gap-3">
+                <div id="hud-avatar" class="w-11 h-11 rounded-full bg-red-100 border-2 border-red-600 flex items-center justify-center text-2xl shadow-inner">
+                    🦅
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="hud-name" class="font-bold text-slate-900 text-sm sm:text-base">Nama Duta</span>
+                        <span id="hud-class" class="text-xs font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full border border-amber-300">Kelas</span>
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium">Duta Konstitusi Muda RI</p>
+                </div>
+            </div>
+
+            <!-- Progres & Skor -->
+            <div class="flex items-center gap-3 sm:gap-5">
+                <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-300 px-3 py-1.5 rounded-xl">
+                    <i class="fa-solid fa-star text-amber-500 text-lg"></i>
+                    <div>
+                        <span class="text-[10px] uppercase tracking-wider font-bold text-amber-700 block leading-none">Skor Misi</span>
+                        <span id="hud-score" class="font-game font-bold text-amber-900 text-base sm:text-lg leading-tight">0</span>
+                    </div>
+                </div>
+
+                <button onclick="toggleSound()" id="sound-btn" title="Suara Efek" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center border border-slate-300 transition">
+                    <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CUSTOM MESSAGE BOX (Pengganti alert() & confirm()) -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 border-4 border-red-600 shadow-2xl transform transition-all scale-100">
+            <div class="flex flex-col items-center text-center">
+                <div id="modal-icon" class="w-16 h-16 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-3xl mb-4">
+                    <i class="fa-solid fa-circle-info"></i>
+                </div>
+                <h3 id="modal-title" class="text-xl font-bold text-slate-900 mb-2">Informasi Misi</h3>
+                <p id="modal-message" class="text-slate-600 text-sm sm:text-base mb-6 leading-relaxed">Pesan di sini.</p>
+                <div id="modal-actions" class="flex gap-3 w-full justify-center">
+                    <button onclick="closeModal()" class="btn-game bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-6 rounded-xl w-full">
+                        Mengerti!
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- =====================================================================
+             HALAMAN 1: BERANDA (HOME / COVER)
+        ====================================================================== -->
+        <section id="page-home" class="transition-all duration-300">
+            <div class="bg-white rounded-3xl shadow-xl border-2 border-red-100 overflow-hidden">
+                <!-- Banner Top Merah Putih -->
+                <div class="h-3 bg-gradient-to-r from-red-600 via-red-500 to-amber-500"></div>
+
+                <div class="p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- Kolom Kiri: Judul & Tombol -->
+                    <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                        <div class="inline-flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold">
+                            <i class="fa-solid fa-shield-halved text-red-600"></i>
+                            <span>EDUKASI PPKn INTERAKTIF • UUD NRI 1945</span>
+                        </div>
+
+                        <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 leading-tight">
+                            Petualangan Konstitusi: <br>
+                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-600 to-amber-600">Misi Duta UUD 1945</span>
+                        </h1>
+
+                        <!-- Identitas Sampul / Penyusun -->
+                        <div class="bg-gradient-to-r from-red-600 to-red-800 text-white rounded-2xl p-4 sm:p-5 shadow-md border-2 border-amber-300 text-left relative overflow-hidden">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="space-y-1">
+                                    <span class="inline-block text-[10px] sm:text-xs font-bold uppercase tracking-widest bg-amber-400 text-slate-900 px-2.5 py-0.5 rounded-full">
+                                        Identitas Media Pembelajaran
+                                    </span>
+                                    <h2 class="text-lg sm:text-xl font-extrabold tracking-wide text-white">
+                                        SYAHRA FATIMAH TAUFIQ
+                                    </h2>
+                                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm font-semibold text-amber-200">
+                                        <span><i class="fa-solid fa-book-bookmark mr-1"></i>PPKN KELAS X / FASE E</span>
+                                        <span class="hidden sm:inline">•</span>
+                                        <span><i class="fa-solid fa-school mr-1"></i>SMAN 1 BARRU</span>
+                                    </div>
+                                </div>
+                                <div class="hidden sm:flex w-12 h-12 rounded-2xl bg-white/15 border border-white/30 items-center justify-center text-2xl shrink-0">
+                                    🎓
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+                            Jadilah <strong>Duta Konstitusi</strong>! Jelajahi pasal-pasal Hak dan Kewajiban Warga Negara (Pasal 27–34 UUD NRI 1945), pecahkan kasus pelanggaran konstitusi, dan raih Sertifikat Kelulusan Misi!
+                        </p>
+
+                        <!-- Panduan Singkat Pemain -->
+                        <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-4 sm:p-5 text-left space-y-3">
+                            <h3 class="font-bold text-amber-900 flex items-center gap-2 text-sm sm:text-base">
+                                <i class="fa-solid fa-compass text-amber-600"></i> Panduan Singkat Misi Petualangan:
+                            </h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-slate-700">
+                                <div class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-amber-100">
+                                    <span class="bg-red-600 text-white font-bold w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs">1</span>
+                                    <span><strong>Registrasi Duta:</strong> Isi identitas & pilih karakter avatarmu.</span>
+                                </div>
+                                <div class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-amber-100">
+                                    <span class="bg-red-600 text-white font-bold w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs">2</span>
+                                    <span><strong>Pos 1 (Jelajah Pasal):</strong> Pelajari Flip-Card Pasal 27–34.</span>
+                                </div>
+                                <div class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-amber-100">
+                                    <span class="bg-red-600 text-white font-bold w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs">3</span>
+                                    <span><strong>Pos 2 & 3 (Tantangan):</strong> Klasifikasi Hak/Kewajiban & Detektif HOTS.</span>
+                                </div>
+                                <div class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-amber-100">
+                                    <span class="bg-red-600 text-white font-bold w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs">4</span>
+                                    <span><strong>Evaluasi & Sertifikat:</strong> Raih skor terbaik & unduh piagammu!</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                            <button onclick="startMission()" class="btn-game bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-game font-bold text-lg sm:text-xl px-8 py-4 rounded-2xl flex items-center gap-3 w-full sm:w-auto justify-center">
+                                <i class="fa-solid fa-rocket"></i>
+                                <span>Mulai Misi</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Ilustrasi SVG Menarik -->
+                    <div class="lg:col-span-5 flex justify-center">
+                        <div class="relative w-full max-w-sm animate-float">
+                            <!-- Custom SVG Ilustrasi Konstitusi & Garuda Nusantara -->
+                            <svg viewBox="0 0 400 400" class="w-full h-auto drop-shadow-xl" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Lingkaran Latar -->
+                                <circle cx="200" cy="200" r="175" fill="#FEE2E2" />
+                                <circle cx="200" cy="200" r="145" fill="#FEF3C7" stroke="#F59E0B" stroke-width="4" stroke-dasharray="12 8" />
+                                
+                                <!-- Pilar Gedung Konstitusi / MPR-DPR -->
+                                <rect x="90" y="250" width="220" height="25" rx="6" fill="#991B1B" />
+                                <rect x="105" y="165" width="22" height="85" rx="4" fill="#FFFFFF" stroke="#DC2626" stroke-width="3" />
+                                <rect x="155" y="165" width="22" height="85" rx="4" fill="#FFFFFF" stroke="#DC2626" stroke-width="3" />
+                                <rect x="223" y="165" width="22" height="85" rx="4" fill="#FFFFFF" stroke="#DC2626" stroke-width="3" />
+                                <rect x="273" y="165" width="22" height="85" rx="4" fill="#FFFFFF" stroke="#DC2626" stroke-width="3" />
+                                
+                                <!-- Atap Segitiga Klasik -->
+                                <polygon points="200,105 75,165 325,165" fill="#DC2626" stroke="#991B1B" stroke-width="4" stroke-linejoin="round" />
+                                <circle cx="200" cy="142" r="14" fill="#FBBF24" />
+
+                                <!-- Buku UUD NRI 1945 Terbuka di Depan -->
+                                <path d="M120,235 Q160,220 200,238 Q240,220 280,235 L280,295 Q240,280 200,298 Q160,280 120,295 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4" stroke-linejoin="round" />
+                                <line x1="200" y1="238" x2="200" y2="298" stroke="#DC2626" stroke-width="3" />
+                                
+                                <!-- Teks Simbolis di Buku -->
+                                <rect x="135" y="250" width="50" height="6" rx="3" fill="#DC2626" />
+                                <rect x="135" y="263" width="42" height="5" rx="2.5" fill="#94A3B8" />
+                                <rect x="135" y="274" width="46" height="5" rx="2.5" fill="#94A3B8" />
+
+                                <rect x="215" y="250" width="50" height="6" rx="3" fill="#D97706" />
+                                <rect x="215" y="263" width="42" height="5" rx="2.5" fill="#94A3B8" />
+                                <rect x="215" y="274" width="46" height="5" rx="2.5" fill="#94A3B8" />
+
+                                <!-- Lencana Bintang Emas Melayang -->
+                                <g transform="translate(290, 75)">
+                                    <circle cx="25" cy="25" r="24" fill="#F59E0B" stroke="#FFFFFF" stroke-width="3" />
+                                    <text x="25" y="33" font-size="24" text-anchor="middle" fill="#FFFFFF">★</text>
+                                </g>
+                                <g transform="translate(65, 85)">
+                                    <circle cx="22" cy="22" r="20" fill="#DC2626" stroke="#FFFFFF" stroke-width="3" />
+                                    <text x="22" y="29" font-size="18" text-anchor="middle" fill="#FFFFFF">⚖️</text>
+                                </g>
+
+                                <!-- Banner Bawah -->
+                                <rect x="115" y="315" width="170" height="32" rx="16" fill="#1E293B" />
+                                <text x="200" y="336" font-family="Fredoka, sans-serif" font-weight="bold" font-size="14" fill="#FBBF24" text-anchor="middle">UUD NRI TAHUN 1945</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             HALAMAN 2: REGISTRASI & PILIH AVATAR
+        ====================================================================== -->
+        <section id="page-register" class="hidden transition-all duration-300">
+            <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-xl border-2 border-red-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-red-600 to-red-700 p-6 text-white text-center">
+                    <span class="text-xs uppercase tracking-widest font-bold bg-white/20 px-3 py-1 rounded-full">Tahap Persiapan Duta</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold mt-2">Registrasi & Pilih Avatar Duta Konstitusi</h2>
+                    <p class="text-red-100 text-sm mt-1">Lengkapi identitas dirimu sebelum memasuki Peta Petualangan!</p>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-6">
+                    <!-- Form Input -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">
+                                <i class="fa-solid fa-user text-red-600 mr-1"></i> Nama Lengkap Duta
+                            </label>
+                            <input type="text" id="input-name" placeholder="Contoh: Syahra Fatimah Taufiq" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-red-500 focus:outline-none font-medium text-slate-800 transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">
+                                <i class="fa-solid fa-graduation-cap text-red-600 mr-1"></i> Kelas / Instansi
+                            </label>
+                            <input type="text" id="input-class" placeholder="Contoh: Kelas X / Fase E - SMAN 1 Barru" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-red-500 focus:outline-none font-medium text-slate-800 transition">
+                        </div>
+                    </div>
+
+                    <!-- Pilihan Karakter Avatar -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-3">
+                            <i class="fa-solid fa-masks-theater text-amber-600 mr-1"></i> Pilih Karakter Avatar "Duta Konstitusi":
+                        </label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" id="avatar-grid">
+                            <!-- Avatar 1 -->
+                            <button type="button" onclick="selectAvatar('🦅', 'Garuda Muda', this)" class="avatar-option border-2 border-red-500 bg-red-50 ring-2 ring-red-400 rounded-2xl p-4 flex flex-col items-center text-center transition hover:shadow-md">
+                                <span class="text-4xl sm:text-5xl mb-2">🦅</span>
+                                <span class="font-bold text-sm text-slate-900">Garuda Muda</span>
+                                <span class="text-[11px] text-slate-500 mt-0.5">Tegas & Berwibawa</span>
+                            </button>
+                            <!-- Avatar 2 -->
+                            <button type="button" onclick="selectAvatar('⚖️', 'Penjaga Keadilan', this)" class="avatar-option border-2 border-slate-200 hover:border-red-300 rounded-2xl p-4 flex flex-col items-center text-center transition hover:shadow-md">
+                                <span class="text-4xl sm:text-5xl mb-2">⚖️</span>
+                                <span class="font-bold text-sm text-slate-900">Penjaga Keadilan</span>
+                                <span class="text-[11px] text-slate-500 mt-0.5">Adil & Bijaksana</span>
+                            </button>
+                            <!-- Avatar 3 -->
+                            <button type="button" onclick="selectAvatar('🕵️', 'Detektif Pasal', this)" class="avatar-option border-2 border-slate-200 hover:border-red-300 rounded-2xl p-4 flex flex-col items-center text-center transition hover:shadow-md">
+                                <span class="text-4xl sm:text-5xl mb-2">🕵️</span>
+                                <span class="font-bold text-sm text-slate-900">Detektif Pasal</span>
+                                <span class="text-[11px] text-slate-500 mt-0.5">Kritis & Teliti</span>
+                            </button>
+                            <!-- Avatar 4 -->
+                            <button type="button" onclick="selectAvatar('🦸', 'Pahlawan Hak', this)" class="avatar-option border-2 border-slate-200 hover:border-red-300 rounded-2xl p-4 flex flex-col items-center text-center transition hover:shadow-md">
+                                <span class="text-4xl sm:text-5xl mb-2">🦸</span>
+                                <span class="font-bold text-sm text-slate-900">Pahlawan Hak</span>
+                                <span class="text-[11px] text-slate-500 mt-0.5">Peduli Sesama</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Navigasi -->
+                    <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-100">
+                        <button onclick="navigateTo('page-home')" class="w-full sm:w-auto px-5 py-3 rounded-xl font-bold text-slate-600 hover:bg-slate-100 transition">
+                            <i class="fa-solid fa-arrow-left mr-2"></i>Kembali
+                        </button>
+                        <button onclick="submitRegistration()" class="btn-game bg-red-600 hover:bg-red-700 text-white font-game font-bold text-base sm:text-lg px-8 py-3.5 rounded-2xl w-full sm:w-auto flex items-center justify-center gap-2">
+                            <span>Lanjutkan ke Peta Misi</span>
+                            <i class="fa-solid fa-map-location-dot"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             HALAMAN 3A: PETA MISI PETUALANGAN
+        ====================================================================== -->
+        <section id="page-map" class="hidden transition-all duration-300 space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-amber-200">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-3 py-1 rounded-full">Peta Petualangan Konstitusi</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">Pilih Pos Misi Petualanganmu!</h2>
+                        <p class="text-slate-600 text-sm mt-1">Selesaikan setiap pos secara berurutan untuk membuka pos berikutnya.</p>
+                    </div>
+                    <div class="bg-red-50 border border-red-200 rounded-2xl px-4 py-3 flex items-center gap-3">
+                        <i class="fa-solid fa-trophy text-amber-500 text-2xl"></i>
+                        <div>
+                            <p class="text-xs text-slate-500 font-semibold">Progres Misi</p>
+                            <p id="map-progress-text" class="font-bold text-red-700 text-sm">Pos 1 Terbuka</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid Peta 4 Pos -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <!-- POS 1 -->
+                    <div id="map-card-1" class="relative bg-gradient-to-b from-red-50 to-white border-2 border-red-500 rounded-2xl p-5 flex flex-col justify-between shadow-md">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="bg-red-600 text-white font-game font-bold px-3 py-1 rounded-lg text-sm">POS 1</span>
+                                <span id="badge-pos-1" class="text-xs font-bold text-red-600 bg-red-100 px-2.5 py-1 rounded-full">Aktif</span>
+                            </div>
+                            <div class="w-14 h-14 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-2xl mb-3">
+                                <i class="fa-solid fa-book-open-reader"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-slate-900">Jelajah Pasal</h3>
+                            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                                Video pengantar misi & ruang materi interaktif Flip-Card Pasal 27–34 UUD NRI 1945.
+                            </p>
+                        </div>
+                        <button onclick="enterPos1()" class="mt-5 btn-game bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm w-full flex items-center justify-center gap-2">
+                            <span>Masuk Pos 1</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- POS 2 -->
+                    <div id="map-card-2" class="relative bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 flex flex-col justify-between opacity-75">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="bg-slate-600 text-white font-game font-bold px-3 py-1 rounded-lg text-sm">POS 2</span>
+                                <span id="badge-pos-2" class="text-xs font-bold text-slate-500 bg-slate-200 px-2.5 py-1 rounded-full"><i class="fa-solid fa-lock mr-1"></i>Terkunci</span>
+                            </div>
+                            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mb-3">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-slate-900">Tantangan Cepat</h3>
+                            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                                Minigame tarik-pasang (drag-and-drop) klasifikasi Hak vs Kewajiban Warga Negara.
+                            </p>
+                        </div>
+                        <button id="btn-pos-2" onclick="enterPos2()" disabled class="mt-5 bg-slate-300 text-slate-500 font-bold py-2.5 px-4 rounded-xl text-sm w-full flex items-center justify-center gap-2 cursor-not-allowed">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>Selesaikan Pos 1</span>
+                        </button>
+                    </div>
+
+                    <!-- POS 3 -->
+                    <div id="map-card-3" class="relative bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 flex flex-col justify-between opacity-75">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="bg-slate-600 text-white font-game font-bold px-3 py-1 rounded-lg text-sm">POS 3</span>
+                                <span id="badge-pos-3" class="text-xs font-bold text-slate-500 bg-slate-200 px-2.5 py-1 rounded-full"><i class="fa-solid fa-lock mr-1"></i>Terkunci</span>
+                            </div>
+                            <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-2xl mb-3">
+                                <i class="fa-solid fa-magnifying-glass-chart"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-slate-900">Detektif Konstitusi</h3>
+                            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                                Simulasi studi kasus analitis (HOTS) terkait pelanggaran hak & pengingkaran kewajiban.
+                            </p>
+                        </div>
+                        <button id="btn-pos-3" onclick="enterPos3()" disabled class="mt-5 bg-slate-300 text-slate-500 font-bold py-2.5 px-4 rounded-xl text-sm w-full flex items-center justify-center gap-2 cursor-not-allowed">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>Selesaikan Pos 2</span>
+                        </button>
+                    </div>
+
+                    <!-- ARENA EVALUASI -->
+                    <div id="map-card-4" class="relative bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 flex flex-col justify-between opacity-75">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="bg-slate-600 text-white font-game font-bold px-3 py-1 rounded-lg text-sm">FINAL</span>
+                                <span id="badge-pos-4" class="text-xs font-bold text-slate-500 bg-slate-200 px-2.5 py-1 rounded-full"><i class="fa-solid fa-lock mr-1"></i>Terkunci</span>
+                            </div>
+                            <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mb-3">
+                                <i class="fa-solid fa-award"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-slate-900">Arena Evaluasi</h3>
+                            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                                Kuis evaluasi akhir, perolehan lencana Duta Konstitusi, dan Sertifikat Kelulusan.
+                            </p>
+                        </div>
+                        <button id="btn-pos-4" onclick="enterEvaluation()" disabled class="mt-5 bg-slate-300 text-slate-500 font-bold py-2.5 px-4 rounded-xl text-sm w-full flex items-center justify-center gap-2 cursor-not-allowed">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>Selesaikan Pos 3</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             HALAMAN 3B: POS 1 - JELAJAH PASAL (VIDEO PENGANTAR & FLIP-CARD)
+        ====================================================================== -->
+        <section id="page-pos1" class="hidden transition-all duration-300 space-y-6">
+            <!-- Header Pos 1 -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-red-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <button onclick="navigateTo('page-map')" class="text-xs font-bold text-red-600 hover:underline mb-1 inline-flex items-center gap-1">
+                        <i class="fa-solid fa-arrow-left"></i> Kembali ke Peta Misi
+                    </button>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Pos 1: Jelajah Pasal 27–34 UUD NRI 1945</h2>
+                    <p class="text-sm text-slate-600">Simak pengantar misi dan klik semua kartu pasal untuk membalik serta membacanya!</p>
+                </div>
+                <div class="bg-amber-50 border border-amber-300 px-4 py-2.5 rounded-2xl text-center shrink-0">
+                    <span class="text-xs font-bold text-amber-800 block">Kartu Dibaca</span>
+                    <span id="flip-counter" class="font-game font-bold text-xl text-amber-600">0 / 8</span>
+                </div>
+            </div>
+
+            <!-- Video Pengantar Interaktif (Simulasi Briefing Duta Konstitusi) -->
+            <div class="bg-slate-900 rounded-3xl overflow-hidden shadow-xl border-2 border-slate-700 text-white">
+                <div class="p-4 sm:p-5 bg-slate-800 flex items-center justify-between border-b border-slate-700">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                        <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        <span class="text-xs sm:text-sm font-bold text-slate-200 ml-2">
+                            <i class="fa-solid fa-film text-amber-400 mr-1.5"></i>Video Pengantar Misi: Hak & Kewajiban Konstitusional
+                        </span>
+                    </div>
+                    <span class="text-xs bg-red-600 px-2.5 py-0.5 rounded-full font-bold">Briefing Misi</span>
+                </div>
+                
+                <!-- Layar Simulasi Video Interaktif -->
+                <div class="relative p-6 sm:p-10 bg-gradient-to-br from-slate-900 via-red-950 to-slate-900 flex flex-col items-center text-center min-h-[230px] justify-center">
+                    <div id="video-stage" class="max-w-2xl space-y-4">
+                        <div class="w-16 h-16 rounded-full bg-amber-500/20 border-2 border-amber-400 text-amber-400 flex items-center justify-center text-2xl mx-auto">
+                            <i class="fa-solid fa-play"></i>
+                        </div>
+                        <h3 id="video-title" class="text-xl sm:text-2xl font-bold text-amber-300">Selamat Datang, Duta Konstitusi!</h3>
+                        <p id="video-caption" class="text-sm sm:text-base text-slate-200 leading-relaxed">
+                            "Dalam kehidupan berbangsa dan bernegara, UUD NRI Tahun 1945 menjamin keseimbangan antara Hak dan Kewajiban Warga Negara pada Pasal 27 hingga Pasal 34. Mari simak poin-poin penting sebelum menjelajah kartu pasal!"
+                        </p>
+                    </div>
+
+                    <!-- Kontrol Video Simulasi -->
+                    <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                        <button onclick="playBriefingSlide(0)" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/20 transition">1. Pengantar</button>
+                        <button onclick="playBriefingSlide(1)" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/20 transition">2. Apa itu Hak?</button>
+                        <button onclick="playBriefingSlide(2)" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/20 transition">3. Apa itu Kewajiban?</button>
+                        <button onclick="playBriefingSlide(3)" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/20 transition">4. Keseimbangan</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid Flip-Card Pasal 27 - 34 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" id="pasal-cards-container">
+                <!-- Di-render otomatis via JS -->
+            </div>
+
+            <!-- Tombol Lanjut ke Pos 2 -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-red-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-sm text-slate-600 font-medium text-center sm:text-left">
+                    <i class="fa-solid fa-lightbulb text-amber-500 mr-1.5"></i>
+                    Buka dan baca <strong>semua 8 kartu pasal</strong> untuk mendapatkan bonus poin (+80 Poin) & membuka Pos 2!
+                </p>
+                <button id="btn-to-pos2" onclick="completePos1AndGoToPos2()" class="btn-game bg-red-600 hover:bg-red-700 text-white font-game font-bold px-7 py-3.5 rounded-2xl flex items-center gap-2 shrink-0">
+                    <span>Lanjut ke Tantangan (Pos 2)</span>
+                    <i class="fa-solid fa-forward"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             HALAMAN 4A: POS 2 - TANTANGAN CEPAT (DRAG & DROP / TAP KLASIFIKASI)
+        ====================================================================== -->
+        <section id="page-pos2" class="hidden transition-all duration-300 space-y-6">
+            <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <button onclick="navigateTo('page-map')" class="text-xs font-bold text-amber-700 hover:underline mb-1 inline-flex items-center gap-1">
+                        <i class="fa-solid fa-arrow-left"></i> Kembali ke Peta Misi
+                    </button>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Pos 2: Tantangan Cepat Klasifikasi</h2>
+                    <p class="text-sm text-slate-600">Tarik-pasang (Drag & Drop) atau <strong>Ketuk Kartu lalu Ketuk Kotak Tujuan</strong> untuk mengelompokkan Hak & Kewajiban!</p>
+                </div>
+                <button onclick="resetPos2Game()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm border border-slate-300 self-start sm:self-auto">
+                    <i class="fa-solid fa-rotate-right mr-1"></i> Ulangi Susunan
+                </button>
+            </div>
+
+            <!-- Bank Kartu Pernyataan -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-slate-200">
+                <h3 class="font-bold text-sm uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-hand-pointer text-amber-500"></i> Kartu Pernyataan Konstitusional (Pilih & Masukkan ke Kotak):
+                </h3>
+                <div id="pos2-source-pool" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 min-h-[80px]">
+                    <!-- Kartu di-render via JS -->
+                </div>
+            </div>
+
+            <!-- Dua Zona Drop: HAK vs KEWAJIBAN -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Zona HAK WARGA NEGARA -->
+                <div onclick="handleZoneClick('hak')" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'hak')" id="zone-hak" class="bg-emerald-50/70 border-3 border-dashed border-emerald-400 rounded-3xl p-5 min-h-[250px] transition hover:bg-emerald-50 cursor-pointer">
+                    <div class="flex items-center justify-between border-b-2 border-emerald-200 pb-3 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-hand-holding-heart"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-bold text-lg text-emerald-900">HAK Warga Negara</h3>
+                                <p class="text-xs text-emerald-700">Sesuatu yang mutlak diterima/diperoleh</p>
+                            </div>
+                        </div>
+                        <span id="count-hak" class="bg-emerald-200 text-emerald-900 font-bold text-xs px-2.5 py-1 rounded-full">0 Item</span>
+                    </div>
+                    <div id="list-hak" class="space-y-2.5"></div>
+                </div>
+
+                <!-- Zona KEWAJIBAN WARGA NEGARA -->
+                <div onclick="handleZoneClick('kewajiban')" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'kewajiban')" id="zone-kewajiban" class="bg-blue-50/70 border-3 border-dashed border-blue-400 rounded-3xl p-5 min-h-[250px] transition hover:bg-blue-50 cursor-pointer">
+                    <div class="flex items-center justify-between border-b-2 border-blue-200 pb-3 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-scale-balanced"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-bold text-lg text-blue-900">KEWAJIBAN Warga Negara</h3>
+                                <p class="text-xs text-blue-700">Sesuatu yang wajib dilaksanakan penuh tanggung jawab</p>
+                            </div>
+                        </div>
+                        <span id="count-kewajiban" class="bg-blue-200 text-blue-900 font-bold text-xs px-2.5 py-1 rounded-full">0 Item</span>
+                    </div>
+                    <div id="list-kewajiban" class="space-y-2.5"></div>
+                </div>
+            </div>
+
+            <!-- Umpan Balik Pos 2 & Tombol Aksi -->
+            <div id="pos2-feedback-box" class="hidden rounded-2xl p-5 border-2"></div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-3">
+                <button id="btn-submit-pos2" onclick="checkPos2Answers()" class="btn-game-gold bg-amber-500 hover:bg-amber-600 text-white font-game font-bold px-8 py-3.5 rounded-2xl w-full sm:w-auto flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Kirim Jawaban</span>
+                </button>
+                <button id="btn-next-pos3" onclick="enterPos3()" class="hidden btn-game bg-red-600 hover:bg-red-700 text-white font-game font-bold px-8 py-3.5 rounded-2xl w-full sm:w-auto flex items-center justify-center gap-2">
+                    <span>Lanjut ke Pos 3 (Detektif Konstitusi)</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             HALAMAN 4B: POS 3 - DETEKTIF KONSTITUSI (STUDI KASUS HOTS)
+        ====================================================================== -->
+        <section id="page-pos3" class="hidden transition-all duration-300 space-y-6">
+            <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-blue-200">
+                <button onclick="navigateTo('page-map')" class="text-xs font-bold text-blue-600 hover:underline mb-1 inline-flex items-center gap-1">
+                    <i class="fa-solid fa-arrow-left"></i> Kembali ke Peta Misi
+                </button>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Pos 3: Detektif Konstitusi (Analisis HOTS)</h2>
+                        <p class="text-sm text-slate-600">Analisis kasus nyata di masyarakat dan tentukan dasar pasal UUD NRI 1945 serta solusi konstitusionalnya!</p>
+                    </div>
+                    <span class="bg-blue-100 text-blue-800 font-bold px-4 py-1.5 rounded-full text-xs sm:text-sm self-start">
+                        2 Berkas Kasus
+                    </span>
+                </div>
+            </div>
+
+            <!-- Container Kasus HOTS -->
+            <div id="hots-cases-container" class="space-y-6">
+                <!-- Di-render otomatis via JS -->
+            </div>
+
+            <!-- Tombol Kirim & Lanjut ke Arena Evaluasi -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border-2 border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div id="pos3-status-text" class="text-sm text-slate-600 font-medium">
+                    Pilih analisis terbaik pada kedua berkas kasus di atas, lalu klik <strong>Kirim Jawaban</strong>.
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                    <button id="btn-submit-pos3" onclick="checkPos3Answers()" class="btn-game-blue bg-blue-600 hover:bg-blue-700 text-white font-game font-bold px-7 py-3.5 rounded-2xl flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <span>Kirim Jawaban & Umpan Balik</span>
+                    </button>
+                    <button id="btn-to-eval" onclick="enterEvaluation()" class="hidden btn-game bg-red-600 hover:bg-red-700 text-white font-game font-bold px-7 py-3.5 rounded-2xl flex items-center justify-center gap-2">
+                        <span>Menuju Arena Evaluasi</span>
+                        <i class="fa-solid fa-flag-checkered"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             HALAMAN 5: ARENA EVALUASI AKHIR & SERTIFIKAT SKOR
+        ====================================================================== -->
+        <section id="page-eval" class="hidden transition-all duration-300 space-y-6">
+            <!-- Bagian 5A: Kuis Evaluasi Akhir -->
+            <div id="eval-quiz-container" class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-red-200 space-y-6">
+                <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider bg-red-100 text-red-700 px-3 py-1 rounded-full">Ujian Akhir Duta Konstitusi</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">Arena Evaluasi Akhir</h2>
+                        <p class="text-sm text-slate-600">Jawab 5 soal pilihan ganda berikut untuk menyelesaikan misi dan menerbitkan Sertifikat Duta Konstitusi!</p>
+                    </div>
+                </div>
+
+                <div id="quiz-questions-list" class="space-y-6">
+                    <!-- Soal kuis di-render via JS -->
+                </div>
+
+                <div class="pt-4 border-t border-slate-100 flex justify-end">
+                    <button onclick="submitFinalQuiz()" class="btn-game bg-red-600 hover:bg-red-700 text-white font-game font-bold text-lg px-8 py-4 rounded-2xl w-full sm:w-auto flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-award"></i>
+                        <span>Selesaikan Misi & Lihat Sertifikat</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bagian 5B: Hasil Akhir, Lencana (Badge), & Sertifikat Kelulusan -->
+            <div id="eval-result-container" class="hidden space-y-6">
+                <!-- Rekapitulasi Skor & Lencana -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-amber-300 text-center space-y-5">
+                    <div class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-800 font-bold px-4 py-1.5 rounded-full text-sm">
+                        <i class="fa-solid fa-circle-check"></i> MISI KONSTITUSI SELESAI!
+                    </div>
+                    
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Selamat, <span id="res-player-name" class="text-red-600">Duta</span>!</h2>
+                    
+                    <!-- Lencana Badge -->
+                    <div class="max-w-md mx-auto bg-gradient-to-b from-amber-50 to-amber-100/60 border-2 border-amber-300 rounded-3xl p-6 shadow-inner">
+                        <div id="res-badge-icon" class="text-6xl mb-2 animate-bounce">🏅</div>
+                        <span class="text-xs uppercase tracking-widest font-bold text-amber-700">Lencana Kehormatan Diraih</span>
+                        <h3 id="res-badge-title" class="text-xl sm:text-2xl font-game font-bold text-slate-900 mt-1">Duta Utama Konstitusi</h3>
+                        <p id="res-badge-desc" class="text-xs sm:text-sm text-slate-600 mt-1">Menguasai pemahaman Hak & Kewajiban Warga Negara dengan sangat luar biasa!</p>
+                    </div>
+
+                    <!-- Rincian Skor -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto pt-2">
+                        <div class="bg-slate-50 border border-slate-200 p-3.5 rounded-2xl">
+                            <span class="text-xs text-slate-500 block font-semibold">Pos 1 (Jelajah)</span>
+                            <span id="score-detail-1" class="font-game font-bold text-lg text-slate-800">0</span>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 p-3.5 rounded-2xl">
+                            <span class="text-xs text-slate-500 block font-semibold">Pos 2 (Klasifikasi)</span>
+                            <span id="score-detail-2" class="font-game font-bold text-lg text-slate-800">0</span>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 p-3.5 rounded-2xl">
+                            <span class="text-xs text-slate-500 block font-semibold">Pos 3 (Detektif)</span>
+                            <span id="score-detail-3" class="font-game font-bold text-lg text-slate-800">0</span>
+                        </div>
+                        <div class="bg-amber-50 border-2 border-amber-400 p-3.5 rounded-2xl">
+                            <span class="text-xs text-amber-800 block font-bold">TOTAL SKOR</span>
+                            <span id="score-detail-total" class="font-game font-extrabold text-2xl text-red-600">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tampilan Sertifikat Digital (Canvas Rendered + Preview) -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-slate-200 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-900"><i class="fa-solid fa-certificate text-amber-500 mr-2"></i>Sertifikat Kelulusan Misi</h3>
+                            <p class="text-xs sm:text-sm text-slate-500">Sertifikat resmi atas partisipasi aktif dalam Petualangan Konstitusi UUD NRI 1945.</p>
+                        </div>
+                        <button onclick="downloadCertificate()" class="btn-game-gold bg-amber-500 hover:bg-amber-600 text-white font-bold px-5 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Unduh Sertifikat (PNG)</span>
+                        </button>
+                    </div>
+
+                    <!-- Canvas Sertifikat Responsif -->
+                    <div class="w-full overflow-hidden rounded-2xl border-4 border-amber-400 shadow-lg bg-amber-50">
+                        <canvas id="certificate-canvas" class="w-full h-auto block"></canvas>
+                    </div>
+
+                    <!-- Tombol Main Lagi atau Keluar -->
+                    <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-center gap-4">
+                        <button onclick="playAgain()" class="btn-game bg-red-600 hover:bg-red-700 text-white font-game font-bold px-8 py-3.5 rounded-2xl w-full sm:w-auto flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Main Lagi (Beranda)</span>
+                        </button>
+                        <button onclick="exitGame()" class="px-8 py-3.5 rounded-2xl border-2 border-slate-300 hover:bg-slate-100 text-slate-700 font-bold w-full sm:w-auto flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-door-open"></i>
+                            <span>Keluar Misi</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="text-center py-5 text-xs text-slate-500 border-t border-red-100 bg-white/60 mt-8 px-4">
+        <p class="font-bold text-slate-800">Petualangan Konstitusi: Misi Duta UUD 1945 (Pasal 27–34 UUD NRI 1945)</p>
+        <p class="mt-1 font-semibold text-red-700">Oleh: SYAHRA FATIMAH TAUFIQ • PPKN KELAS X / FASE E • SMAN 1 BARRU</p>
+    </footer>
+
+    <!-- =====================================================================
+         JAVASCRIPT GAME ENGINE & INTERAKTIVITAS
+    ====================================================================== -->
+    <script>
+        // ==========================================
+        // 1. STATE GLOBAL PERMAINAN
+        // ==========================================
+        const gameState = {
+            playerName: '',
+            playerClass: '',
+            avatarEmoji: '🦅',
+            avatarTitle: 'Garuda Muda',
+            soundEnabled: true,
+            scores: {
+                pos1: 0,
+                pos2: 0,
+                pos3: 0,
+                eval: 0
+            },
+            progress: {
+                pos1Completed: false,
+                pos2Completed: false,
+                pos3Completed: false,
+                evalCompleted: false
+            },
+            flippedCards: new Set(),
+            selectedDragItemId: null, // Untuk dukungan tap/klik di perangkat mobile
+            pos2Placements: {},       // { itemId: 'hak' | 'kewajiban' }
+            pos3Answers: {},          // { caseId: optionIndex }
+            evalAnswers: {}           // { questionId: optionIndex }
+        };
+
+        // ==========================================
+        // 2. DATA KONTEN PEMBELAJARAN UUD 1945
+        // ==========================================
+        const briefingSlides = [
+            {
+                title: "Selamat Datang, Duta Konstitusi!",
+                caption: "Dalam kehidupan berbangsa dan bernegara, UUD NRI Tahun 1945 menjamin keseimbangan antara Hak dan Kewajiban Warga Negara pada Pasal 27 hingga Pasal 34."
+            },
+            {
+                title: "Apa itu Hak Warga Negara?",
+                caption: "Hak warga negara adalah segala sesuatu yang mutlak diterima dan dimiliki oleh warga negara dari negara sesuai jaminan konstitusi (contoh: hak atas pendidikan, pekerjaan, dan perlindungan hukum)."
+            },
+            {
+                title: "Apa itu Kewajiban Warga Negara?",
+                caption: "Kewajiban warga negara adalah segala sesuatu yang wajib dilaksanakan oleh warga negara dengan penuh tanggung jawab terhadap negara (contoh: menaati hukum, membayar pajak, dan bela negara)."
+            },
+            {
+                title: "Prinsip Keseimbangan Konstitusional",
+                caption: "Hak dan kewajiban bagaikan dua sisi mata uang. Pelaksanaan kewajiban yang baik akan mendukung terpenuhinya hak seluruh warga negara secara adil!"
+            }
+        ];
+
+        const pasalData = [
+            {
+                pasal: "Pasal 27 Ayat (1) & (2)",
+                kategori: "Hukum & Penghidupan",
+                icon: "fa-scale-balanced",
+                color: "bg-red-600",
+                isi: "Ayat (1): Segala warga negara bersamaan kedudukannya di dalam hukum dan pemerintahan dan wajib menjunjung hukum dan pemerintahan itu (Hak & Kewajiban).\nAyat (2): Tiap-tiap warga negara berhak atas pekerjaan dan penghidupan yang layak bagi kemanusiaan (Hak)."
+            },
+            {
+                pasal: "Pasal 27 Ayat (3)",
+                kategori: "Bela Negara",
+                icon: "fa-shield-halved",
+                color: "bg-amber-600",
+                isi: "Setiap warga negara berhak dan wajib ikut serta dalam upaya pembelaan negara. Menjaga keutuhan NKRI adalah kehormatan sekaligus tanggung jawab bersama."
+            },
+            {
+                pasal: "Pasal 28 & 28A–28J",
+                kategori: "Kemerdekaan & HAM",
+                icon: "fa-users-rays",
+                color: "bg-emerald-600",
+                isi: "Pasal 28 menjamin kemerdekaan berserikat, berkumpul, dan mengeluarkan pendapat. Pasal 28A–28J mengatur jaminan Hak Asasi Manusia (HAM) beserta kewajiban menghormati HAM orang lain (Pasal 28J)."
+            },
+            {
+                pasal: "Pasal 29 Ayat (1) & (2)",
+                kategori: "Agama & Kepercayaan",
+                icon: "fa-hands-praying",
+                color: "bg-blue-600",
+                isi: "Negara berdasar atas Ketuhanan Yang Maha Esa. Negara menjamin kemerdekaan tiap-tiap penduduk untuk memeluk agamanya masing-masing dan beribadat menurut agamanya dan kepercayaannya itu."
+            },
+            {
+                pasal: "Pasal 30 Ayat (1)",
+                kategori: "Pertahanan & Keamanan",
+                icon: "fa-helmet-safety",
+                color: "bg-indigo-600",
+                isi: "Tiap-tiap warga negara berhak dan wajib ikut serta dalam usaha pertahanan dan keamanan negara melalui sistem pertahanan dan keamanan rakyat semesta (Sishankamrata)."
+            },
+            {
+                pasal: "Pasal 31 Ayat (1) & (2)",
+                kategori: "Pendidikan",
+                icon: "fa-graduation-cap",
+                color: "bg-purple-600",
+                isi: "Ayat (1): Setiap warga negara berhak mendapat pendidikan (Hak).\nAyat (2): Setiap warga negara wajib mengikuti pendidikan dasar dan pemerintah wajib membiayainya (Kewajiban)."
+            },
+            {
+                pasal: "Pasal 32 & Pasal 33",
+                kategori: "Kebudayaan & Ekonomi",
+                icon: "fa-seedling",
+                color: "bg-teal-600",
+                isi: "Pasal 32: Negara memajukan kebudayaan nasional Indonesia. Pasal 33: Perekonomian disusun sebagai usaha bersama berdasar asas kekeluargaan; bumi, air, dan kekayaan alam dikuasai negara untuk kemakmuran rakyat."
+            },
+            {
+                pasal: "Pasal 34 Ayat (1)–(3)",
+                kategori: "Kesejahteraan Sosial",
+                icon: "fa-hand-holding-heart",
+                color: "bg-rose-600",
+                isi: "Fakir miskin dan anak-anak yang terlantar dipelihara oleh negara. Negara mengembangkan sistem jaminan sosial serta menyediakan fasilitas pelayanan kesehatan dan pelayanan umum yang layak."
+            }
+        ];
+
+        const pos2Items = [
+            { id: "item1", text: "Mendapatkan pengajaran dan pendidikan layak (Pasal 31 Ayat 1)", type: "hak" },
+            { id: "item2", text: "Menjunjung tinggi hukum dan pemerintahan tanpa kecuali (Pasal 27 Ayat 1)", type: "kewajiban" },
+            { id: "item3", text: "Memeluk agama dan beribadah sesuai kepercayaan (Pasal 29 Ayat 2)", type: "hak" },
+            { id: "item4", text: "Mengikuti pendidikan dasar yang dibiayai pemerintah (Pasal 31 Ayat 2)", type: "kewajiban" },
+            { id: "item5", text: "Memperoleh pekerjaan dan penghidupan yang layak (Pasal 27 Ayat 2)", type: "hak" },
+            { id: "item6", text: "Menghormati hak asasi manusia orang lain dalam bermasyarakat (Pasal 28J)", type: "kewajiban" }
+        ];
+
+        const hotsCases = [
+            {
+                id: "case1",
+                badge: "BERKAS KASUS #01 • LINGKUNGAN SOSIAL & HUKUM",
+                title: "Kasus Pelanggaran Lalu Lintas oleh Oknum Pejabat",
+                story: "Di sebuah jalan protokol, seorang pengendara mobil mewah menerobos lampu merah dan menggunakan bahu jalan hingga membahayakan pengguna jalan lain. Saat dihentikan petugas kepolisian, pengendara tersebut menolak ditilang dengan alasan memiliki jabatan tinggi di pemerintahan.",
+                question: "Berdasarkan analisis konstitusional UUD NRI 1945, pasal manakah yang dilanggar oleh pengendara tersebut dan tindakan apa yang tepat?",
+                options: [
+                    "Melanggar Pasal 29 Ayat (2); petugas sebaiknya membiarkan demi menghormati jabatannya.",
+                    "Melanggar Pasal 27 Ayat (1) tentang persamaan kedudukan di dalam hukum; petugas wajib menindak tegas sesuai aturan tanpa diskriminasi.",
+                    "Melanggar Pasal 33 Ayat (3); pengendara harus dikenai denda pajak kekayaan alam.",
+                    "Melanggar Pasal 31 Ayat (1); pengendara wajib mengikuti sekolah mengemudi ulang."
+                ],
+                correctIndex: 1,
+                explanation: "Tepat sekali! Pasal 27 Ayat (1) menegaskan bahwa segala warga negara bersamaan kedudukannya di dalam hukum dan pemerintahan serta wajib menjunjung hukum itu tanpa pengecualian (equality before the law)."
+            },
+            {
+                id: "case2",
+                badge: "BERKAS KASUS #02 • PENDIDIKAN & KESEJAHTERAAN",
+                title: "Anak Usia Sekolah yang Putus Sekolah karena Biaya",
+                story: "Di sebuah daerah terpencil, Dika (13 tahun) terpaksa berhenti sekolah di jenjang SMP karena orang tuanya tidak mampu membeli seragam dan buku pelajaran, sementara pihak sekolah setempat masih menarik pungutan wajib yang memberatkan siswa kurang mampu.",
+                question: "Bagaimana analisis HOTS yang paling tepat terhadap kasus Dika ditinjau dari Pasal 31 dan Pasal 34 UUD NRI 1945?",
+                options: [
+                    "Dika melanggar Pasal 30 Ayat (1) karena tidak ikut serta dalam pertahanan negara.",
+                    "Negara dan pemerintah daerah berkewajiban membiayai pendidikan dasar (Pasal 31 Ayat 2) serta memelihara anak terlantar/kurang mampu melalui jaminan sosial (Pasal 34), sehingga pungutan wajib pada pendidikan dasar harus dihapuskan.",
+                    "Orang tua Dika harus dipenjara karena melanggar Pasal 28B tentang hak anak.",
+                    "Pihak sekolah berhak menarik pungutan apa pun berdasarkan Pasal 33 Ayat (1)."
+                ],
+                correctIndex: 1,
+                explanation: "Analisis luar biasa! Pasal 31 Ayat (1) & (2) menjamin hak warga negara mendapat pendidikan dan mewajibkan pemerintah membiayai pendidikan dasar, diperkuat oleh Pasal 34 tentang tanggung jawab negara atas kesejahteraan sosial."
+            }
+        ];
+
+        const finalQuizData = [
+            {
+                id: "q1",
+                question: "Pasal dalam UUD NRI Tahun 1945 yang mengatur bahwa 'Tiap-tiap warga negara berhak atas pekerjaan dan penghidupan yang layak bagi kemanusiaan' adalah...",
+                options: ["Pasal 27 Ayat (1)", "Pasal 27 Ayat (2)", "Pasal 28A", "Pasal 30 Ayat (1)"],
+                correct: 1
+            },
+            {
+                id: "q2",
+                question: "Perhatikan pernyataan berikut:\n1) Membayar pajak tepat waktu\n2) Mendapatkan perlindungan hukum\n3) Ikut serta dalam upaya bela negara\n4) Memperoleh pelayanan kesehatan yang layak\nYang merupakan KEWAJIBAN warga negara ditunjukkan oleh nomor...",
+                options: ["1 dan 2", "1 dan 3", "2 dan 4", "3 dan 4"],
+                correct: 1
+            },
+            {
+                id: "q3",
+                question: "Pasal 28J Ayat (1) UUD NRI 1945 menekankan bahwa setiap orang wajib menghormati hak asasi manusia orang lain. Makna penting dari ketentuan tersebut adalah...",
+                options: [
+                    "Kebebasan individu bersifat mutlak tanpa batas",
+                    "Pelaksanaan hak asasi seseorang dibatasi oleh penghormatan terhadap hak orang lain dan ketertiban umum",
+                    "Hanya pemerintah yang wajib menghormati hak asasi manusia",
+                    "Hak asasi manusia berlaku jika warga negara sudah dewasa"
+                ],
+                correct: 1
+            },
+            {
+                id: "q4",
+                question: "Upaya pertahanan dan keamanan negara dilaksanakan melalui sistem pertahanan dan keamanan rakyat semesta dengan TNI dan Polri sebagai kekuatan utama, dan rakyat sebagai kekuatan pendukung. Hal ini diatur dalam...",
+                options: ["Pasal 29 Ayat (1)", "Pasal 30 Ayat (2)", "Pasal 31 Ayat (3)", "Pasal 32 Ayat (1)"],
+                correct: 1
+            },
+            {
+                id: "q5",
+                question: "Fakir miskin dan anak-anak yang terlantar dipelihara oleh negara merupakan amanat konstitusi yang tertuang dalam...",
+                options: ["Pasal 31 Ayat (1)", "Pasal 32 Ayat (2)", "Pasal 33 Ayat (3)", "Pasal 34 Ayat (1)"],
+                correct: 3
+            }
+        ];
+
+        // ==========================================
+        // 3. SISTEM EFEK SUARA (TONE.JS)
+        // ==========================================
+        function playSound(type) {
+            if (!gameState.soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.Synth().toDestination();
+                if (type === 'click') {
+                    synth.triggerAttackRelease("C5", "32n");
+                } else if (type === 'flip') {
+                    synth.triggerAttackRelease("E5", "32n");
+                } else if (type === 'success') {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.2);
+                } else if (type === 'error') {
+                    synth.triggerAttackRelease("A3", "8n");
+                } else if (type === 'win') {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.12);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.24);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.36);
+                }
+            } catch (e) {
+                // Abaikan error audio jika browser memblokir autoplay
+            }
+        }
+
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            icon.className = gameState.soundEnabled ? "fa-solid fa-volume-high" : "fa-solid fa-volume-xmark text-red-500";
+        }
+
+        // ==========================================
+        // 4. MODAL / MESSAGE BOX CUSTOM (NO ALERT)
+        // ==========================================
+        function showModal(title, message, iconClass = "fa-circle-info", iconBg = "bg-red-100 text-red-600") {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            const iconEl = document.getElementById('modal-icon');
+            iconEl.className = `w-16 h-16 rounded-full ${iconBg} flex items-center justify-center text-3xl mb-4`;
+            iconEl.innerHTML = `<i class="fa-solid ${iconClass}"></i>`;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            playSound('click');
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 5. NAVIGASI HALAMAN & HUD
+        // ==========================================
+        function navigateTo(pageId) {
+            playSound('click');
+            const sections = ['page-home', 'page-register', 'page-map', 'page-pos1', 'page-pos2', 'page-pos3', 'page-eval'];
+            sections.forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(pageId).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateHUD() {
+            const totalScore = gameState.scores.pos1 + gameState.scores.pos2 + gameState.scores.pos3 + gameState.scores.eval;
+            document.getElementById('hud-score').textContent = totalScore;
+            document.getElementById('hud-name').textContent = gameState.playerName;
+            document.getElementById('hud-class').textContent = gameState.playerClass;
+            document.getElementById('hud-avatar').textContent = gameState.avatarEmoji;
+        }
+
+        // ==========================================
+        // 6. ALUR HALAMAN 1 & 2 (BERANDA & REGISTRASI)
+        // ==========================================
+        function startMission() {
+            playSound('success');
+            navigateTo('page-register');
+        }
+
+        function selectAvatar(emoji, title, btnElement) {
+            playSound('click');
+            gameState.avatarEmoji = emoji;
+            gameState.avatarTitle = title;
+
+            document.querySelectorAll('.avatar-option').forEach(btn => {
+                btn.classList.remove('border-red-500', 'bg-red-50', 'ring-2', 'ring-red-400');
+                btn.classList.add('border-slate-200');
+            });
+            btnElement.classList.remove('border-slate-200');
+            btnElement.classList.add('border-red-500', 'bg-red-50', 'ring-2', 'ring-red-400');
+        }
+
+        function submitRegistration() {
+            const nameInput = document.getElementById('input-name').value.trim();
+            const classInput = document.getElementById('input-class').value.trim();
+
+            if (!nameInput || !classInput) {
+                playSound('error');
+                showModal("Data Belum Lengkap", "Mohon isi Nama Lengkap dan Kelas terlebih dahulu agar Sertifikat Duta Konstitusimu dapat dicetak dengan benar!", "fa-triangle-exclamation", "bg-amber-100 text-amber-600");
+                return;
+            }
+
+            gameState.playerName = nameInput;
+            gameState.playerClass = classInput;
+
+            document.getElementById('game-hud').classList.remove('hidden');
+            updateHUD();
+            playSound('success');
+            navigateTo('page-map');
+        }
+
+        // ==========================================
+        // 7. POS 1: JELAJAH PASAL (FLIP-CARD & VIDEO)
+        // ==========================================
+        function playBriefingSlide(index) {
+            playSound('click');
+            const slide = briefingSlides[index];
+            document.getElementById('video-title').textContent = slide.title;
+            document.getElementById('video-caption').textContent = `"${slide.caption}"`;
+        }
+
+        function renderPasalCards() {
+            const container = document.getElementById('pasal-cards-container');
+            container.innerHTML = '';
+
+            pasalData.forEach((item, index) => {
+                const isFlipped = gameState.flippedCards.has(index);
+                const cardWrapper = document.createElement('div');
+                cardWrapper.className = "perspective-1000 h-64 cursor-pointer group";
+                cardWrapper.onclick = () => toggleFlipCard(index);
+
+                cardWrapper.innerHTML = `
+                    <div id="flip-inner-${index}" class="relative w-full h-full transform-style-3d ${isFlipped ? 'rotate-y-180' : ''}">
+                        <!-- Sisi Depan Kartu -->
+                        <div class="absolute inset-0 backface-hidden bg-white rounded-2xl border-2 border-slate-200 group-hover:border-red-400 shadow-md p-5 flex flex-col items-center justify-center text-center transition">
+                            <div class="w-14 h-14 rounded-2xl ${item.color} text-white flex items-center justify-center text-2xl mb-3 shadow-md">
+                                <i class="fa-solid ${item.icon}"></i>
+                            </div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${item.kategori}</span>
+                            <h3 class="font-game font-bold text-xl text-slate-900 mt-1">${item.pasal}</h3>
+                            <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-red-600 bg-red-50 px-3 py-1.5 rounded-full">
+                                <i class="fa-solid fa-rotate"></i> Ketuk untuk Balik
+                            </span>
+                        </div>
+
+                        <!-- Sisi Belakang Kartu (Isi Pasal) -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-red-600 to-red-800 text-white rounded-2xl shadow-lg p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between border-b border-white/20 pb-2 mb-2">
+                                    <span class="font-game font-bold text-sm text-amber-300">${item.pasal}</span>
+                                    <i class="fa-solid fa-circle-check text-emerald-300"></i>
+                                </div>
+                                <p class="text-xs sm:text-[13px] leading-relaxed text-red-50 whitespace-pre-line">${item.isi}</p>
+                            </div>
+                            <span class="text-[11px] text-amber-200 font-semibold text-right">Ketuk untuk tutup</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(cardWrapper);
+            });
+        }
+
+        function toggleFlipCard(index) {
+            playSound('flip');
+            const inner = document.getElementById(`flip-inner-${index}`);
+            inner.classList.toggle('rotate-y-180');
+
+            if (!gameState.flippedCards.has(index)) {
+                gameState.flippedCards.add(index);
+                gameState.scores.pos1 = gameState.flippedCards.size * 10;
+                updateHUD();
+                document.getElementById('flip-counter').textContent = `${gameState.flippedCards.size} / ${pasalData.length}`;
+            }
+        }
+
+        function enterPos1() {
+            renderPasalCards();
+            navigateTo('page-pos1');
+        }
+
+        function completePos1AndGoToPos2() {
+            if (gameState.flippedCards.size < pasalData.length) {
+                playSound('error');
+                showModal(
+                    "Jelajah Pasal Belum Selesai",
+                    `Kamu baru membuka ${gameState.flippedCards.size} dari ${pasalData.length} kartu pasal. Buka semua kartu pasal terlebih dahulu agar bekal materimu lengkap!`,
+                    "fa-book-open",
+                    "bg-amber-100 text-amber-600"
+                );
+                return;
+            }
+
+            gameState.progress.pos1Completed = true;
+            unlockMapNode(2);
+            playSound('success');
+            enterPos2();
+        }
+
+        // ==========================================
+        // 8. POS 2: TANTANGAN CEPAT (DRAG & DROP / TAP)
+        // ==========================================
+        function enterPos2() {
+            if (Object.keys(gameState.pos2Placements).length === 0) {
+                renderPos2Board();
+            }
+            navigateTo('page-pos2');
+        }
+
+        function resetPos2Game() {
+            playSound('click');
+            gameState.pos2Placements = {};
+            gameState.selectedDragItemId = null;
+            document.getElementById('pos2-feedback-box').classList.add('hidden');
+            document.getElementById('btn-submit-pos2').classList.remove('hidden');
+            document.getElementById('btn-next-pos3').classList.add('hidden');
+            renderPos2Board();
+        }
+
+        function renderPos2Board() {
+            const sourcePool = document.getElementById('pos2-source-pool');
+            const listHak = document.getElementById('list-hak');
+            const listKewajiban = document.getElementById('list-kewajiban');
+
+            sourcePool.innerHTML = '';
+            listHak.innerHTML = '';
+            listKewajiban.innerHTML = '';
+
+            let countHak = 0;
+            let countKewajiban = 0;
+
+            pos2Items.forEach(item => {
+                const placement = gameState.pos2Placements[item.id];
+                const isSelected = gameState.selectedDragItemId === item.id;
+
+                const card = document.createElement('div');
+                card.id = `drag-${item.id}`;
+                card.draggable = true;
+                card.ondragstart = (e) => {
+                    e.dataTransfer.setData("text/plain", item.id);
+                    gameState.selectedDragItemId = item.id;
+                };
+                card.onclick = (e) => {
+                    e.stopPropagation();
+                    selectCardForTapMove(item.id);
+                };
+
+                if (!placement) {
+                    card.className = `draggable-card bg-white border-2 ${isSelected ? 'selected-card border-amber-500' : 'border-slate-300 hover:border-amber-400'} rounded-xl p-3.5 text-xs sm:text-sm font-semibold text-slate-800 shadow-sm flex items-start gap-2.5`;
+                    card.innerHTML = `
+                        <i class="fa-solid fa-grip-vertical text-slate-400 mt-0.5"></i>
+                        <span>${item.text}</span>
+                    `;
+                    sourcePool.appendChild(card);
+                } else if (placement === 'hak') {
+                    countHak++;
+                    card.className = "bg-white border-2 border-emerald-400 rounded-xl p-3 text-xs sm:text-sm font-semibold text-slate-800 shadow-sm flex items-center justify-between gap-2";
+                    card.innerHTML = `
+                        <span>${item.text}</span>
+                        <button onclick="removeFromZone('${item.id}', event)" title="Kembalikan" class="text-slate-400 hover:text-red-500 px-1.5"><i class="fa-solid fa-xmark"></i></button>
+                    `;
+                    listHak.appendChild(card);
+                } else if (placement === 'kewajiban') {
+                    countKewajiban++;
+                    card.className = "bg-white border-2 border-blue-400 rounded-xl p-3 text-xs sm:text-sm font-semibold text-slate-800 shadow-sm flex items-center justify-between gap-2";
+                    card.innerHTML = `
+                        <span>${item.text}</span>
+                        <button onclick="removeFromZone('${item.id}', event)" title="Kembalikan" class="text-slate-400 hover:text-red-500 px-1.5"><i class="fa-solid fa-xmark"></i></button>
+                    `;
+                    listKewajiban.appendChild(card);
+                }
+            });
+
+            document.getElementById('count-hak').textContent = `${countHak} Item`;
+            document.getElementById('count-kewajiban').textContent = `${countKewajiban} Item`;
+        }
+
+        function selectCardForTapMove(itemId) {
+            playSound('click');
+            gameState.selectedDragItemId = (gameState.selectedDragItemId === itemId) ? null : itemId;
+            renderPos2Board();
+        }
+
+        function allowDrop(e) {
+            e.preventDefault();
+        }
+
+        function handleDrop(e, zoneType) {
+            e.preventDefault();
+            const itemId = e.dataTransfer.getData("text/plain") || gameState.selectedDragItemId;
+            if (itemId) {
+                placeItemInZone(itemId, zoneType);
+            }
+        }
+
+        function handleZoneClick(zoneType) {
+            if (gameState.selectedDragItemId) {
+                placeItemInZone(gameState.selectedDragItemId, zoneType);
+            }
+        }
+
+        function placeItemInZone(itemId, zoneType) {
+            playSound('flip');
+            gameState.pos2Placements[itemId] = zoneType;
+            gameState.selectedDragItemId = null;
+            renderPos2Board();
+        }
+
+        function removeFromZone(itemId, e) {
+            e.stopPropagation();
+            playSound('click');
+            delete gameState.pos2Placements[itemId];
+            renderPos2Board();
+        }
+
+        function checkPos2Answers() {
+            if (Object.keys(gameState.pos2Placements).length < pos2Items.length) {
+                playSound('error');
+                showModal("Belum Semua Kartu Dikelompokkan", "Masukkan semua 6 kartu pernyataan ke dalam kotak HAK atau KEWAJIBAN terlebih dahulu!", "fa-layer-group", "bg-amber-100 text-amber-600");
+                return;
+            }
+
+            let correctCount = 0;
+            pos2Items.forEach(item => {
+                if (gameState.pos2Placements[item.id] === item.type) {
+                    correctCount++;
+                }
+            });
+
+            const feedbackBox = document.getElementById('pos2-feedback-box');
+            feedbackBox.classList.remove('hidden');
+
+            if (correctCount === pos2Items.length) {
+                gameState.scores.pos2 = 120;
+                gameState.progress.pos2Completed = true;
+                updateHUD();
+                unlockMapNode(3);
+                playSound('success');
+
+                feedbackBox.className = "rounded-2xl p-5 border-2 bg-emerald-50 border-emerald-400 text-emerald-900";
+                feedbackBox.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <i class="fa-solid fa-circle-check text-2xl text-emerald-600 mt-0.5"></i>
+                        <div>
+                            <h4 class="font-bold text-base sm:text-lg">Sempurna! Semua 6 Klasifikasi Benar (+120 Poin)</h4>
+                            <p class="text-xs sm:text-sm mt-1">Kamu berhasil membedakan mana yang menjadi Hak Warga Negara dan mana yang menjadi Kewajiban Warga Negara sesuai UUD NRI 1945. Pos 3 telah terbuka!</p>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('btn-submit-pos2').classList.add('hidden');
+                document.getElementById('btn-next-pos3').classList.remove('hidden');
+            } else {
+                playSound('error');
+                feedbackBox.className = "rounded-2xl p-5 border-2 bg-red-50 border-red-400 text-red-900";
+                feedbackBox.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <i class="fa-solid fa-circle-xmark text-2xl text-red-600 mt-0.5"></i>
+                        <div>
+                            <h4 class="font-bold text-base sm:text-lg">Hasil Klasifikasi: ${correctCount} dari ${pos2Items.length} Benar</h4>
+                            <p class="text-xs sm:text-sm mt-1">Masih ada kartu yang tertukar antara Hak dan Kewajiban. Cermati kata kuncinya (misal: <em>"Mendapatkan/Memperoleh"</em> = Hak, sedangkan <em>"Menjunjung/Mengikuti/Menghormati"</em> = Kewajiban), lalu perbaiki susunanmu!</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // ==========================================
+        // 9. POS 3: DETEKTIF KONSTITUSI (HOTS)
+        // ==========================================
+        function enterPos3() {
+            renderHotsCases();
+            navigateTo('page-pos3');
+        }
+
+        function renderHotsCases() {
+            const container = document.getElementById('hots-cases-container');
+            container.innerHTML = '';
+
+            hotsCases.forEach((c, cIdx) => {
+                const selectedOpt = gameState.pos3Answers[c.id];
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-3xl p-6 shadow-md border-2 border-slate-200 space-y-4";
+
+                let optionsHtml = '';
+                c.options.forEach((optText, oIdx) => {
+                    const isChecked = selectedOpt === oIdx;
+                    optionsHtml += `
+                        <label onclick="selectHotsOption('${c.id}', ${oIdx})" class="flex items-start gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition ${isChecked ? 'border-blue-600 bg-blue-50' : 'border-slate-200 hover:border-blue-300'}">
+                            <input type="radio" name="${c.id}" ${isChecked ? 'checked' : ''} class="mt-1 accent-blue-600">
+                            <span class="text-xs sm:text-sm font-medium text-slate-800">${optText}</span>
+                        </label>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold bg-amber-100 text-amber-800 px-3 py-1 rounded-full">${c.badge}</span>
+                        <i class="fa-solid fa-folder-open text-amber-500 text-xl"></i>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-900">${c.title}</h3>
+                    <div class="bg-slate-50 border-l-4 border-blue-600 p-4 rounded-r-xl text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        "${c.story}"
+                    </div>
+                    <p class="font-bold text-sm text-slate-900 pt-1">${c.question}</p>
+                    <div class="space-y-2.5">${optionsHtml}</div>
+                    <div id="feedback-${c.id}" class="hidden rounded-2xl p-4 text-xs sm:text-sm"></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectHotsOption(caseId, optIdx) {
+            playSound('click');
+            gameState.pos3Answers[caseId] = optIdx;
+            renderHotsCases();
+        }
+
+        function checkPos3Answers() {
+            if (Object.keys(gameState.pos3Answers).length < hotsCases.length) {
+                playSound('error');
+                showModal("Analisis Kasus Belum Lengkap", "Pilih jawaban analisis untuk semua berkas kasus sebelum menekan Kirim Jawaban!", "fa-magnifying-glass", "bg-blue-100 text-blue-600");
+                return;
+            }
+
+            let correctHots = 0;
+            hotsCases.forEach(c => {
+                const fbEl = document.getElementById(`feedback-${c.id}`);
+                fbEl.classList.remove('hidden');
+                if (gameState.pos3Answers[c.id] === c.correctIndex) {
+                    correctHots++;
+                    fbEl.className = "rounded-2xl p-4 text-xs sm:text-sm bg-emerald-50 border border-emerald-300 text-emerald-900";
+                    fbEl.innerHTML = `<strong><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Umpan Balik Detektif:</strong> ${c.explanation}`;
+                } else {
+                    fbEl.className = "rounded-2xl p-4 text-xs sm:text-sm bg-amber-50 border border-amber-300 text-amber-900";
+                    fbEl.innerHTML = `<strong><i class="fa-solid fa-lightbulb text-amber-600 mr-1"></i>Umpan Balik Pembahasan:</strong> Jawabanmu kurang tepat. ${c.explanation}`;
+                }
+            });
+
+            gameState.scores.pos3 = correctHots * 75; // Maksimal 150 poin
+            gameState.progress.pos3Completed = true;
+            updateHUD();
+            unlockMapNode(4);
+            playSound('success');
+
+            document.getElementById('pos3-status-text').innerHTML = `<span class="text-emerald-700 font-bold"><i class="fa-solid fa-check-circle mr-1"></i>Analisis selesai! Kamu memperoleh +${gameState.scores.pos3} Poin Detektif Konstitusi.</span>`;
+            document.getElementById('btn-submit-pos3').classList.add('hidden');
+            document.getElementById('btn-to-eval').classList.remove('hidden');
+        }
+
+        // ==========================================
+        // 10. UPDATE KUNCI POS PADA PETA MISI
+        // ==========================================
+        function unlockMapNode(posNumber) {
+            const card = document.getElementById(`map-card-${posNumber}`);
+            const badge = document.getElementById(`badge-pos-${posNumber}`);
+            const btn = document.getElementById(`btn-pos-${posNumber}`);
+            if (!card) return;
+
+            card.classList.remove('bg-slate-50', 'border-slate-200', 'opacity-75');
+            card.classList.add('bg-gradient-to-b', 'from-amber-50', 'to-white', 'border-amber-500', 'shadow-md');
+
+            badge.className = "text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full";
+            badge.innerHTML = `<i class="fa-solid fa-lock-open mr-1"></i>Terbuka`;
+
+            btn.disabled = false;
+            btn.className = "mt-5 btn-game bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm w-full flex items-center justify-center gap-2 cursor-pointer";
+            btn.innerHTML = posNumber === 4
+                ? `<span>Masuk Arena Evaluasi</span><i class="fa-solid fa-arrow-right"></i>`
+                : `<span>Masuk Pos ${posNumber}</span><i class="fa-solid fa-arrow-right"></i>`;
+
+            document.getElementById('map-progress-text').textContent = posNumber === 4 ? "Semua Pos Terbuka!" : `Pos ${posNumber} Terbuka`;
+        }
+
+        // ==========================================
+        // 11. HALAMAN 5: ARENA EVALUASI & SERTIFIKAT
+        // ==========================================
+        function enterEvaluation() {
+            renderFinalQuiz();
+            navigateTo('page-eval');
+        }
+
+        function renderFinalQuiz() {
+            const container = document.getElementById('quiz-questions-list');
+            container.innerHTML = '';
+
+            finalQuizData.forEach((q, idx) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = "p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3";
+
+                let optsHtml = '';
+                q.options.forEach((opt, oIdx) => {
+                    const isSelected = gameState.evalAnswers[q.id] === oIdx;
+                    optsHtml += `
+                        <label onclick="selectEvalOption('${q.id}', ${oIdx})" class="flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition ${isSelected ? 'border-red-600 bg-red-50 font-semibold' : 'border-white bg-white hover:border-red-200'}">
+                            <input type="radio" name="${q.id}" ${isSelected ? 'checked' : ''} class="accent-red-600">
+                            <span class="text-xs sm:text-sm text-slate-800">${opt}</span>
+                        </label>
+                    `;
+                });
+
+                qDiv.innerHTML = `
+                    <p class="font-bold text-sm sm:text-base text-slate-900 whitespace-pre-line">${idx + 1}. ${q.question}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${optsHtml}</div>
+                `;
+                container.appendChild(qDiv);
+            });
+        }
+
+        function selectEvalOption(qId, optIdx) {
+            playSound('click');
+            gameState.evalAnswers[qId] = optIdx;
+            renderFinalQuiz();
+        }
+
+        function submitFinalQuiz() {
+            if (Object.keys(gameState.evalAnswers).length < finalQuizData.length) {
+                playSound('error');
+                showModal("Soal Evaluasi Belum Lengkap", "Pastikan kamu telah menjawab seluruh 5 soal evaluasi akhir sebelum menerbitkan sertifikat!", "fa-list-check", "bg-red-100 text-red-600");
+                return;
+            }
+
+            let correctEval = 0;
+            finalQuizData.forEach(q => {
+                if (gameState.evalAnswers[q.id] === q.correct) {
+                    correctEval++;
+                }
+            });
+
+            gameState.scores.eval = correctEval * 30; // Maksimal 150 poin (Total keseluruhan = 80 + 120 + 150 + 150 = 500)
+            gameState.progress.evalCompleted = true;
+            updateHUD();
+
+            const totalScore = gameState.scores.pos1 + gameState.scores.pos2 + gameState.scores.pos3 + gameState.scores.eval;
+
+            // Tentukan Lencana (Badge) berdasarkan Total Skor
+            let badgeIcon = "🏅";
+            let badgeTitle = "Duta Utama Konstitusi";
+            let badgeDesc = "Penguasaan luar biasa terhadap Hak dan Kewajiban Warga Negara dalam UUD NRI 1945!";
+
+            if (totalScore >= 420) {
+                badgeIcon = "👑";
+                badgeTitle = "Mahaputra Duta Konstitusi";
+                badgeDesc = "Predikat Tertinggi! Kamu adalah teladan penegak nilai-nilai konstitusi bangsa!";
+            } else if (totalScore >= 300) {
+                badgeIcon = "🎖️";
+                badgeTitle = "Duta Muda Konstitusi";
+                badgeDesc = "Sangat Baik! Kamu memahami keseimbangan hak dan kewajiban warga negara dengan mantap.";
+            } else {
+                badgeIcon = "📜";
+                badgeTitle = "Sahabat Konstitusi";
+                badgeDesc = "Selamat telah menyelesaikan misi! Terus perdalam pemahaman pasal-pasal UUD NRI 1945.";
+            }
+
+            document.getElementById('res-player-name').textContent = gameState.playerName;
+            document.getElementById('res-badge-icon').textContent = badgeIcon;
+            document.getElementById('res-badge-title').textContent = badgeTitle;
+            document.getElementById('res-badge-desc').textContent = badgeDesc;
+
+            document.getElementById('score-detail-1').textContent = gameState.scores.pos1;
+            document.getElementById('score-detail-2').textContent = gameState.scores.pos2;
+            document.getElementById('score-detail-3').textContent = gameState.scores.pos3;
+            document.getElementById('score-detail-total').textContent = `${totalScore} / 500`;
+
+            document.getElementById('eval-quiz-container').classList.add('hidden');
+            document.getElementById('eval-result-container').classList.remove('hidden');
+
+            drawCertificateCanvas(totalScore, badgeTitle);
+            playSound('win');
+
+            // Efek Confetti
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 12. GENERATOR SERTIFIKAT KELULUSAN (CANVAS)
+        // ==========================================
+        function drawCertificateCanvas(totalScore, badgeTitle) {
+            const canvas = document.getElementById('certificate-canvas');
+            const ctx = canvas.getContext('2d');
+
+            // Resolusi tinggi untuk hasil unduhan tajam
+            canvas.width = 1200;
+            canvas.height = 800;
+
+            // Background Kertas Krem Elegan
+            const grad = ctx.createLinearGradient(0, 0, 1200, 800);
+            grad.addColorStop(0, '#FFFDF7');
+            grad.addColorStop(1, '#FEF3C7');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 1200, 800);
+
+            // Bingkai Merah & Emas
+            ctx.strokeStyle = '#DC2626';
+            ctx.lineWidth = 18;
+            ctx.strokeRect(30, 30, 1140, 740);
+
+            ctx.strokeStyle = '#D97706';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(52, 52, 1096, 696);
+
+            // Ornamen Sudut
+            ctx.fillStyle = '#DC2626';
+            ctx.fillRect(30, 30, 70, 70);
+            ctx.fillRect(1100, 30, 70, 70);
+            ctx.fillRect(30, 700, 70, 70);
+            ctx.fillRect(1100, 700, 70, 70);
+
+            // Header Sertifikat
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#991B1B';
+            ctx.font = 'bold 22px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('PETUALANGAN KONSTITUSI • PPKN KELAS X / FASE E • SMAN 1 BARRU', 600, 125);
+
+            ctx.fillStyle = '#1E293B';
+            ctx.font = 'bold 54px "Fredoka", sans-serif';
+            ctx.fillText('SERTIFIKAT KELULUSAN MISI', 600, 195);
+
+            // Garis pemisah emas
+            ctx.beginPath();
+            ctx.moveTo(350, 220);
+            ctx.lineTo(850, 220);
+            ctx.strokeStyle = '#F59E0B';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            ctx.fillStyle = '#475569';
+            ctx.font = '24px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('Diberikan dengan bangga kepada:', 600, 275);
+
+            // Nama Pemain
+            ctx.fillStyle = '#DC2626';
+            ctx.font = 'bold 52px "Fredoka", sans-serif';
+            ctx.fillText(`${gameState.avatarEmoji} ${gameState.playerName.toUpperCase()}`, 600, 350);
+
+            // Kelas
+            ctx.fillStyle = '#334155';
+            ctx.font = 'bold 26px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(`Kelas / Instansi: ${gameState.playerClass}`, 600, 400);
+
+            // Deskripsi Kelulusan
+            ctx.fillStyle = '#475569';
+            ctx.font = '22px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('Telah berhasil menyelesaikan seluruh rangkaian misi eksplorasi, klasifikasi,', 600, 465);
+            ctx.fillText('dan analisis HOTS Pasal 27–34 UUD NRI Tahun 1945 dengan predikat:', 600, 500);
+
+            // Kotak Predikat Lencana
+            ctx.fillStyle = '#FEF3C7';
+            ctx.strokeStyle = '#F59E0B';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(330, 530, 540, 65, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#B45309';
+            ctx.font = 'bold 28px "Fredoka", sans-serif';
+            ctx.fillText(`★ ${badgeTitle} (Skor: ${totalScore}/500) ★`, 600, 572);
+
+            // Footer Tanggal & Tanda Tangan Simbolis
+            const today = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            ctx.fillStyle = '#64748B';
+            ctx.font = '20px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(`Diterbitkan pada: ${today}`, 600, 650);
+
+            ctx.fillStyle = '#1E293B';
+            ctx.font = 'bold 20px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('Penyusun Media: SYAHRA FATIMAH TAUFIQ • SMAN 1 BARRU', 600, 700);
+        }
+
+        function downloadCertificate() {
+            playSound('success');
+            const canvas = document.getElementById('certificate-canvas');
+            const link = document.createElement('a');
+            const safeName = gameState.playerName.replace(/[^a-zA-Z0-9]/g, '_') || 'Duta_Konstitusi';
+            link.download = `Sertifikat_Duta_Konstitusi_${safeName}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // ==========================================
+        // 13. MAIN LAGI / KELUAR MISI
+        // ==========================================
+        function playAgain() {
+            playSound('click');
+            // Reset state permainan
+            gameState.scores = { pos1: 0, pos2: 0, pos3: 0, eval: 0 };
+            gameState.progress = { pos1Completed: false, pos2Completed: false, pos3Completed: false, evalCompleted: false };
+            gameState.flippedCards.clear();
+            gameState.pos2Placements = {};
+            gameState.pos3Answers = {};
+            gameState.evalAnswers = {};
+
+            document.getElementById('eval-result-container').classList.add('hidden');
+            document.getElementById('eval-quiz-container').classList.remove('hidden');
+            document.getElementById('flip-counter').textContent = `0 / ${pasalData.length}`;
+            document.getElementById('pos2-feedback-box').classList.add('hidden');
+            document.getElementById('btn-submit-pos2').classList.remove('hidden');
+            document.getElementById('btn-next-pos3').classList.add('hidden');
+            document.getElementById('btn-submit-pos3').classList.remove('hidden');
+            document.getElementById('btn-to-eval').classList.add('hidden');
+
+            // Kunci kembali pos 2, 3, 4 di peta
+            [2, 3, 4].forEach(num => {
+                const card = document.getElementById(`map-card-${num}`);
+                const badge = document.getElementById(`badge-pos-${num}`);
+                const btn = document.getElementById(`btn-pos-${num}`);
+                card.className = "relative bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 flex flex-col justify-between opacity-75";
+                badge.className = "text-xs font-bold text-slate-500 bg-slate-200 px-2.5 py-1 rounded-full";
+                badge.innerHTML = `<i class="fa-solid fa-lock mr-1"></i>Terkunci`;
+                btn.disabled = true;
+                btn.className = "mt-5 bg-slate-300 text-slate-500 font-bold py-2.5 px-4 rounded-xl text-sm w-full flex items-center justify-center gap-2 cursor-not-allowed";
+                btn.innerHTML = `<i class="fa-solid fa-lock"></i><span>Selesaikan Pos ${num - 1}</span>`;
+            });
+
+            document.getElementById('game-hud').classList.add('hidden');
+            navigateTo('page-home');
+        }
+
+        function exitGame() {
+            playSound('click');
+            showModal(
+                "Terima Kasih, Duta Konstitusi!",
+                "Kamu telah menuntaskan Petualangan Konstitusi UUD NRI 1945. Tetap amalkan nilai-nilai hak dan kewajiban warga negara dalam kehidupan sehari-hari!",
+                "fa-flag",
+                "bg-red-100 text-red-600"
+            );
+            setTimeout(() => {
+                playAgain();
+            }, 2200);
+        }
+    </script>
+</body>
+</html>
